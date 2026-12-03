@@ -1,42 +1,36 @@
 package day3
 
 import (
-	"aoc_2026/internal/common"
 	"fmt"
 )
 
 func Part1(input []byte) (string, error) {
-	forest := common.LineSeparatedData(input)
+	forest := NewForest(input)
 
 	squares := 0
-	for i, line := range forest[:len(forest)-1] {
-		for j, v := range line[:len(line)-1] {
-			if v != '#' {
+	for x := range forest.Width() - 1 {
+		for y := range forest.Height() - 1 {
+			if forest.GetCoord(x, y) != '#' {
 				continue
 			}
 
 			// Check for a square with side length 1, 2, 3, etc up max length
-		squareLoop:
-			for c := range len(forest) - i - 1 {
-				xOffset := i + c + 1
-				yOffset := j + c + 1
+			for sideLength := range forest.Width() - x - 1 {
+				xOffset := x + sideLength + 1
+				yOffset := y + sideLength + 1
 
-				if xOffset >= len(forest) {
-					break
-				}
-
-				if yOffset >= len(forest[0]) {
-					break
+				if !forest.WithinBounds(xOffset, yOffset) {
+					continue
 				}
 
 				// Check that expected positions are '#'
 				switch {
-				case forest[xOffset][j] != '#':
-					continue squareLoop
-				case forest[i][yOffset] != '#':
-					continue squareLoop
-				case forest[xOffset][yOffset] != '#':
-					continue squareLoop
+				case forest.GetCoord(xOffset, y) != '#':
+					continue
+				case forest.GetCoord(x, yOffset) != '#':
+					continue
+				case forest.GetCoord(xOffset, yOffset) != '#':
+					continue
 				}
 
 				squares += 1

@@ -1,59 +1,50 @@
 package day3
 
 import (
-	"aoc_2026/internal/common"
 	"fmt"
 )
 
 func Part2(input []byte) (string, error) {
-	forest := common.LineSeparatedData(input)
+	forest := NewForest(input)
 
 	squares := 0
-	for y, line := range forest[:len(forest)-1] {
-		for x, v := range line[:len(line)-1] {
-			if v != '#' {
+	for x := range forest.Width() - 1 {
+		for y := range forest.Height() - 1 {
+
+			pos := Vec2{X: x, Y: y}
+			if forest.GetCoordVec(pos) != '#' {
 				continue
 			}
 
 			// Calculate a vector within a 90 degree swath
-			// Do not include any ofset vector where x == 0
-			for vecX := 1; x+vecX < len(forest[0]); vecX++ {
-			innerLoop:
-				for vecY := 0; y+vecY < len(forest); vecY++ {
+			// Do not include any offset vector where x == 0
+			for vecX := 1; x+vecX < forest.Width(); vecX++ {
+				for vecY := 0; y+vecY < forest.Height(); vecY++ {
 					// 2, 4
-					// Calculate perpendicular vector
-					perpX, perpY := -vecY, vecX
-					// Calculate diagonal vector by adding the two side vectors
-					diagX, diagY := vecX+perpX, vecY+perpY
+					vec := Vec2{X: vecX, Y: vecY}
+					perpVec := vec.Rotate90()
+					diagVec := AddVec2(vec, perpVec)
 
-					if x+perpX >= len(forest[0]) ||
-						x+perpX < 0 {
-						continue
-					}
+					p1 := AddVec2(pos, vec)
+					p2 := AddVec2(pos, perpVec)
+					p3 := AddVec2(pos, diagVec)
 
-					if y+perpY >= len(forest) ||
-						y+perpY < 0 {
-						continue
-					}
-
-					if x+diagX >= len(forest[0]) ||
-						x+diagX < 0 {
-						continue
-					}
-
-					if y+diagY >= len(forest) ||
-						y+diagY < 0 {
+					// Check all points are within bounds
+					switch {
+					case !forest.WithinBoundsVec(p1),
+						!forest.WithinBoundsVec(p2),
+						!forest.WithinBoundsVec(p3):
 						continue
 					}
 
 					// Check that expected positions are '#'
 					switch {
-					case forest[y+vecY][x+vecX] != '#':
-						continue innerLoop
-					case forest[y+perpY][x+perpX] != '#':
-						continue innerLoop
-					case forest[y+diagY][x+diagX] != '#':
-						continue innerLoop
+					case forest.GetCoordVec(p1) != '#':
+						continue
+					case forest.GetCoordVec(p2) != '#':
+						continue
+					case forest.GetCoordVec(p3) != '#':
+						continue
 					}
 
 					squares += 1
