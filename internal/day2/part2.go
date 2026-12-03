@@ -9,9 +9,10 @@ func Part2(input []byte) (string, error) {
 	input = bytes.Trim(input, " \n\t")
 
 	// We want to move as far as possible;
-	// This means making all r moves, all o moves, all y moves, etc
-	// So we move 6 * num_r + 5 + 6 * (num_o - 1) + 5 + 6 * (num_y - 1) etc
+	// This means making all r moves, all v moves, all b moves, etc
+	// So we move 6 * num_r + 5 + 6 * (num_v - 1) + 5 + 6 * (num_b - 1) etc
 	// First move to any letter takes 5, then subsequent ones take six.
+	// If we skip one, the + 5 becomes + 4 on the next one instead, etc.
 
 	counts := map[byte]int{}
 	for _, b := range input {
