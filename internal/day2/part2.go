@@ -1,0 +1,39 @@
+package day2
+
+import (
+	"bytes"
+	"fmt"
+)
+
+func Part2(input []byte) (string, error) {
+	input = bytes.Trim(input, " \n\t")
+
+	// We want to move as far as possible;
+	// This means making all r moves, all o moves, all y moves, etc
+	// So we move 6 * num_r + 5 + 6 * (num_o - 1) + 5 + 6 * (num_y - 1) etc
+	// First move to any letter takes 5, then subsequent ones take six.
+
+	counts := map[byte]int{}
+	for _, b := range input {
+		counts[b] = counts[b] + 1
+	}
+
+	total := 0
+	skips := 0
+	for _, b := range []byte{'r', 'o', 'y', 'g', 'b', 'v'} {
+		c := counts[b]
+		if c == 0 {
+			// Handle case where we are missing a letter.
+			skips += 1
+			continue
+		}
+
+		firstMove := 6 - skips
+		subsequentMoves := 6 * (c - 1)
+
+		total += firstMove + subsequentMoves
+		skips = 1
+	}
+
+	return fmt.Sprintf("The robot moves %d waypoints", total), nil
+}
