@@ -20,7 +20,7 @@ func Part2(input []byte) (string, error) {
 
 	total := 0
 	skips := 0
-	for _, b := range []byte{'r', 'o', 'y', 'g', 'b', 'v'} {
+	for _, b := range []byte{'r', 'v', 'b', 'g', 'y', 'o'} {
 		c := counts[b]
 		if c == 0 {
 			// Handle case where we are missing a letter.
