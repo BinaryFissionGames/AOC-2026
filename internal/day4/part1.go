@@ -30,6 +30,9 @@ func checkSize(size int, barcode string) bool {
 
 	// Template we just copied trivially is good to go, so we can start just after
 	i := size
+	// Check each subslice against the pattern.
+	// As we go along, mutate pattern as the barcode constrains what the ? values MUST be in order to
+	// satisfy the barcode.
 	for {
 		sliceEnd := i + size
 		if sliceEnd > len(barcode) {
@@ -44,8 +47,8 @@ func checkSize(size int, barcode string) bool {
 
 			switch {
 			case patternByte == barcodeByte: // OK
-			case barcodeByte == '?': // OK, any pattern matches
-			case patternByte == '?' && barcodeByte != '?': // barcodeByte constrains the pattern
+			case barcodeByte == '?': // OK, any value matches
+			case patternByte == '?' && barcodeByte != '?': // barcodeByte constrains the wildcard to its specific value
 				pattern[i] = barcodeByte
 			case patternByte != barcodeByte: // No match
 				return false
