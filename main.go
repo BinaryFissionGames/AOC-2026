@@ -5,6 +5,7 @@ import (
 	"aoc_2026/internal/day1"
 	"aoc_2026/internal/day2"
 	"aoc_2026/internal/day3"
+	"aoc_2026/internal/day4"
 	"errors"
 	"flag"
 	"fmt"
@@ -22,6 +23,7 @@ var solutions = map[common.AOCSolutionID]common.AOCSolutionFunc{
 	{Year: 2026, Day: 2, Part: 2}: day2.Part2,
 	{Year: 2026, Day: 3, Part: 1}: day3.Part1,
 	{Year: 2026, Day: 3, Part: 2}: day3.Part2,
+	{Year: 2026, Day: 4, Part: 1}: day4.Part1,
 }
 
 var day, part int
