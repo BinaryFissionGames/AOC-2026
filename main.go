@@ -6,6 +6,7 @@ import (
 	"aoc_2026/internal/day2"
 	"aoc_2026/internal/day3"
 	"aoc_2026/internal/day4"
+	"aoc_2026/internal/day5"
 	"errors"
 	"flag"
 	"fmt"
@@ -25,6 +26,8 @@ var solutions = map[common.AOCSolutionID]common.AOCSolutionFunc{
 	{Year: 2026, Day: 3, Part: 2}: day3.Part2,
 	{Year: 2026, Day: 4, Part: 1}: day4.Part1,
 	{Year: 2026, Day: 4, Part: 2}: day4.Part2,
+	{Year: 2026, Day: 5, Part: 1}: day5.Part1,
+	{Year: 2026, Day: 5, Part: 2}: day5.Part2,
 }
 
 var day, part int
@@ -109,5 +112,5 @@ func runCmd() {
 		fmt.Printf("Failed to run solution: %s", err)
 	}
 
-	fmt.Printf("Soltion: %s", sol)
+	fmt.Printf("Solution: %s", sol)
 }
