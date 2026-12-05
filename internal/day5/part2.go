@@ -9,8 +9,9 @@ func Part2(input []byte) (string, error) {
 	}
 
 	reachableNumbers := map[int64]struct{}{
-		0: struct{}{},
+		0: {},
 	}
+
 	var recurse func(acc int64)
 	recurse = func(acc int64) {
 		for _, i := range instr {

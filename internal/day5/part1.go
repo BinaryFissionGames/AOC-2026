@@ -8,40 +8,34 @@ func Part1(input []byte) (string, error) {
 		return "", fmt.Errorf("Parse instructions: %w", err)
 	}
 
-	reachableNumbers := map[int64]struct{}{}
-	sel := []Instr{}
+	reachableNumbers := map[int64]struct{}{
+		0: {},
+	}
 
-	var recurse func()
-	recurse = func() {
-		if len(sel) <= 3 {
-			// Reachable number
-			acc := int64(0)
-			for _, instr := range sel {
-				instr.Run(&acc)
-			}
-
-			_, ok := reachableNumbers[acc]
-			if !ok {
-				//printInstrVal(sel, acc)
-			}
-
-			reachableNumbers[acc] = struct{}{}
-		}
-
-		if len(sel) >= 3 {
+	var recurse func(acc, depth int64)
+	recurse = func(acc, depth int64) {
+		if depth > 3 {
+			// Don't go deeper than 3
 			return
 		}
 
 		for _, i := range instr {
-			// Choose next one
-			sel = append(sel, i)
-			recurse()
-			sel = sel[:len(sel)-1]
+			newAcc := acc
+			i.Run(&newAcc)
 
+			if acc == newAcc {
+				// redundant instruction
+				continue
+			}
+
+			// Number is new and does not hit any of our pruning rules; See what paths we can make from here.
+			reachableNumbers[newAcc] = struct{}{}
+
+			recurse(newAcc, depth+1)
 		}
 	}
 
-	recurse()
+	recurse(0, 1)
 
 	var sum int64
 	for v := range reachableNumbers {
@@ -49,12 +43,4 @@ func Part1(input []byte) (string, error) {
 	}
 
 	return fmt.Sprintf("Sum: %d", sum), nil
-}
-
-func printInstrVal(i []Instr, acc int64) {
-	fmt.Printf("%d: ", acc)
-	for _, instr := range i {
-		fmt.Printf("%s", instr)
-	}
-	fmt.Printf("\n")
 }
