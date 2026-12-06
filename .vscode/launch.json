@@ -13,9 +13,9 @@
             "args": [
                 "run",
                 "--day",
-                "4",
+                "6",
                 "--part",
-                "1"
+                "2"
             ],
             "envFile": "${workspaceFolder}/.env"
         }

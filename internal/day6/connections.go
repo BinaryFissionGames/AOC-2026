@@ -112,7 +112,7 @@ func (c ConnectionMap) findEdges(corner int64) (e1, e2 []int64) {
 			}
 
 			// next has 3 or 2 connections
-			cur = prev
+			prev = cur
 			cur = next
 			break
 		}
@@ -139,7 +139,7 @@ func (c ConnectionMap) findEdges(corner int64) (e1, e2 []int64) {
 			}
 
 			// next has 3 or 2 connections
-			cur = prev
+			prev = cur
 			cur = next
 			break
 		}
