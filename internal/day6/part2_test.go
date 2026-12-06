@@ -12,14 +12,14 @@ func TestPart2(t *testing.T) {
 8-3
 `
 
-	_, err := Part2([]byte(input))
+	out, err := Part2([]byte(input))
 	if err != nil {
-		t.FailNow()
+		t.Fatalf("Failed: %s", err)
 	}
 
-	// if out != "Center node: 6" {
-	// 	t.Fatalf("Got: %s", out)
-	// }
+	if out != "2026 at: 12,22" {
+		t.Fatalf("Got: %s", out)
+	}
 
-	t.FailNow()
+	// t.FailNow()
 }

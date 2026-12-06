@@ -77,6 +77,10 @@ func Part2(input []byte) (string, error) {
 	for range 4 {
 		for _, op := range ops {
 			gTransformed := op(g)
+
+			// gTransformed.Print()
+			// fmt.Println("")
+
 			if x, y, ok := GridGood(gTransformed); ok {
 				return fmt.Sprintf("2026 at: %d,%d", x, y), nil
 			}
@@ -120,7 +124,7 @@ func GridGood(g Grid) (v1, v2 int64, ok bool) {
 	x3, y3 := g.GetCoord(3)
 	x4, y4 := g.GetCoord(2026)
 
-	t1, t2 := x1-47, y1-30
+	t1, t2 := 47-x1, 30-y1
 
 	if x2+t1 != 29 || y2+t2 != 59 {
 		return 0, 0, false
@@ -130,5 +134,5 @@ func GridGood(g Grid) (v1, v2 int64, ok bool) {
 		return 0, 0, false
 	}
 
-	return x4, y4, true
+	return x4 + t1, y4 + t2, true
 }
