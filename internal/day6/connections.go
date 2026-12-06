@@ -71,41 +71,10 @@ func (c ConnectionMap) orientCorners(corners []int64) (oriented []int64) {
 
 	// Assume first is top left
 	oriented = append(oriented, corners[0])
-	connectedTopLeft := c[oriented[0]]
 
-	directions := slices.Collect(maps.Keys(connectedTopLeft))
-	// Go any arbitary direction; We want to find another corner - that will be our top right
-	cur := directions[0]
-	for slices.Contains(corners, cur) {
-		// For each edge node visited, add one width.
-		dirs := c[cur]
-		for next := range dirs {
-			if len(c[next]) == 4 {
-				continue
-			}
-
-			// next has 3 or 2 connections
-			cur = next
-			break
-		}
-	}
-
-	oriented = append(oriented, cur)
-
-	// Same as above, just going in the other direction from the corner
-	cur = directions[1]
-	for slices.Contains(corners, cur) {
-		dirs := c[cur]
-		for next := range dirs {
-			if len(c[next]) == 4 {
-				continue
-			}
-
-			// next has 3 or 2 connections
-			cur = next
-			break
-		}
-	}
+	e1, e2 := c.findEdges(corners[0])
+	oriented = append(oriented, e1[len(e1)-1])
+	oriented = append(oriented, e2[len(e2)-1])
 
 	// Leftover corner is the bottom right
 	for _, c := range corners {
@@ -155,10 +124,10 @@ func (c ConnectionMap) findEdges(corner int64) (e1, e2 []int64) {
 	prev = corner
 	cur = directions[1]
 	// append first corner
-	e2 = append(e1, prev)
+	e2 = append(e2, prev)
 	for len(c[cur]) != 2 {
 		// append edge
-		e2 = append(e1, cur)
+		e2 = append(e2, cur)
 		dirs := c[cur]
 		for next := range dirs {
 			if next == prev {
@@ -176,9 +145,34 @@ func (c ConnectionMap) findEdges(corner int64) (e1, e2 []int64) {
 		}
 	}
 	// Append last corner
-	e2 = append(e1, cur)
+	e2 = append(e2, cur)
 
 	return e1, e2
+}
+
+// Skin removes the outer layer (corners + edges) from the connection map.
+func (c ConnectionMap) Skin() {
+	toRemove := []int64{}
+	for from, toSet := range c {
+		// 2 connections == corner
+		// 3 connections == edge
+		// 4 connections == inner
+		if len(toSet) == 3 || len(toSet) == 2 {
+			toRemove = append(toRemove, from)
+		}
+	}
+
+	for _, r := range toRemove {
+		outGoingEdges := c[r]
+		delete(c, r)
+		// Remove reciprocal edges
+		for e := range outGoingEdges {
+			out, ok := c[e]
+			if ok {
+				delete(out, r)
+			}
+		}
+	}
 }
 
 func takeOneKey[K comparable, V any](m map[K]V) K {

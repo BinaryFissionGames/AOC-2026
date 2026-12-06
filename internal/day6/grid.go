@@ -1,5 +1,7 @@
 package day6
 
+import "fmt"
+
 type Grid struct {
 	width int64
 	arr   []int64
@@ -29,5 +31,14 @@ func (g Grid) AddHorizontalEdge(xOffset, yOffset int64, edge []int64) {
 func (g Grid) AddVerticalEdge(xOffset, yOffset int64, edge []int64) {
 	for i, e := range edge {
 		g.Set(xOffset, yOffset+int64(i), e)
+	}
+}
+
+func (g Grid) Print() {
+	for x := 0; x < int(g.width); x++ {
+		for y := 0; y < int(g.width); y++ {
+			fmt.Printf("%4d ", g.Get(int64(x), int64(y)))
+		}
+		fmt.Print("\n")
 	}
 }

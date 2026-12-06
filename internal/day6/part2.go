@@ -41,15 +41,16 @@ func Part2(input []byte) (string, error) {
 		slices.Reverse(e2)
 
 		// Top Left -> top right edge
-		grid.AddHorizontalEdge(offset, width-offset, e1)
+		grid.AddHorizontalEdge(offset, width-offset-1, e1)
 		// Top Left -> bottom left edge
-		grid.AddVerticalEdge(width-offset, offset, e2)
+		grid.AddVerticalEdge(width-offset-1, offset, e2)
 
 		// Set up parameters for next layer of construction
 		for i, c := range orientedCorners {
 			orientedCorners[i] = nextCorner(conns, c)
 		}
-		// TODO: Skin
+
+		conns.Skin()
 		offset += 1
 		if offset >= width/2 {
 			// add center
@@ -59,6 +60,10 @@ func Part2(input []byte) (string, error) {
 		}
 
 	}
+
+	// Grid is constructed
+
+	grid.Print()
 
 	return fmt.Sprintf("Center node: %d", 1), nil
 }

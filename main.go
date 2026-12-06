@@ -30,6 +30,7 @@ var solutions = map[common.AOCSolutionID]common.AOCSolutionFunc{
 	{Year: 2026, Day: 5, Part: 1}: day5.Part1,
 	{Year: 2026, Day: 5, Part: 2}: day5.Part2,
 	{Year: 2026, Day: 6, Part: 1}: day6.Part1,
+	{Year: 2026, Day: 6, Part: 2}: day6.Part2,
 }
 
 var day, part int
