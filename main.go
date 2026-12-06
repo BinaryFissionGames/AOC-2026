@@ -106,13 +106,14 @@ func runCmd() {
 
 	by, err := common.GetData(id, sessionID)
 	if err != nil {
-		fmt.Printf("Failed to fetch input for problem %s: %s", id, err)
+		fmt.Printf("Failed to fetch input for problem %s: %s\n", id, err)
 		os.Exit(1)
 	}
 
 	sol, err := solutionFunc(by)
 	if err != nil {
-		fmt.Printf("Failed to run solution: %s", err)
+		fmt.Printf("Failed to run solution: %s\n", err)
+		os.Exit(1)
 	}
 
 	fmt.Printf("Solution: %s", sol)

@@ -42,3 +42,61 @@ func (g Grid) Print() {
 		fmt.Print("\n")
 	}
 }
+
+func (g Grid) GetCoord(val int64) (x, y int64) {
+	for i, v := range g.arr {
+		if v == val {
+			return int64(i) % g.width, int64(i) / g.width
+		}
+	}
+
+	return -1, -1
+}
+
+func FlippedX(g Grid) Grid {
+	g2 := NewGrid(g.width)
+	for x := int64(0); x < g.width; x++ {
+		for y := int64(0); y < g.width; y++ {
+			g2.Set(g.width-x-1, y, g.Get(x, y))
+		}
+	}
+
+	return g2
+}
+
+func FlippedY(g Grid) Grid {
+	g2 := NewGrid(g.width)
+	for x := int64(0); x < g.width; x++ {
+		for y := int64(0); y < g.width; y++ {
+			g2.Set(x, g.width-y-1, g.Get(x, y))
+		}
+	}
+
+	return g2
+}
+
+func FlippedXY(g Grid) Grid {
+	g2 := NewGrid(g.width)
+	for x := int64(0); x < g.width; x++ {
+		for y := int64(0); y < g.width; y++ {
+			g2.Set(g.width-x-1, g.width-y-1, g.Get(x, y))
+		}
+	}
+
+	return g2
+}
+
+func Ident(g Grid) Grid {
+	return g
+}
+
+func Rotated(g Grid) Grid {
+	g2 := NewGrid(g.width)
+	for x := int64(0); x < g.width; x++ {
+		for y := int64(0); y < g.width; y++ {
+			g2.Set(y, x, g.Get(x, y))
+		}
+	}
+
+	return g2
+}

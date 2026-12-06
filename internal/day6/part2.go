@@ -63,9 +63,34 @@ func Part2(input []byte) (string, error) {
 
 	// Grid is constructed
 
-	grid.Print()
+	// grid.Print()
 
-	return fmt.Sprintf("Center node: %d", 1), nil
+	ops := []func(g Grid) Grid{
+		Ident,
+		FlippedX,
+		FlippedY,
+		FlippedXY,
+	}
+
+	g := grid
+
+	for range 4 {
+		for _, op := range ops {
+			gTransformed := op(g)
+			if x, y, ok := GridGood(gTransformed); ok {
+				return fmt.Sprintf("2026 at: %d,%d", x, y), nil
+			}
+		}
+
+		g = Rotated(g)
+	}
+
+	// fmt.Printf("1: %d, %d\n", x1, y1)
+	// fmt.Printf("2: %d, %d\n", x2, y2)
+	// fmt.Printf("3: %d, %d\n", x3, y3)
+	// fmt.Printf("2026: %d, %d\n", x4, y4)
+
+	return "", fmt.Errorf("Could not find any solution")
 }
 
 // Find next corner by taking instersection of two adjacent edge pieces connections.
@@ -87,4 +112,23 @@ func nextCorner(conns ConnectionMap, corner int64) int64 {
 
 	// BAD
 	return 0
+}
+
+func GridGood(g Grid) (v1, v2 int64, ok bool) {
+	x1, y1 := g.GetCoord(1)
+	x2, y2 := g.GetCoord(2)
+	x3, y3 := g.GetCoord(3)
+	x4, y4 := g.GetCoord(2026)
+
+	t1, t2 := x1-47, y1-30
+
+	if x2+t1 != 29 || y2+t2 != 59 {
+		return 0, 0, false
+	}
+
+	if x3+t1 != 56 || y3+t2 != 35 {
+		return 0, 0, false
+	}
+
+	return x4, y4, true
 }
