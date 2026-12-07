@@ -2,7 +2,7 @@ package day6
 
 import "testing"
 
-func TestPart2(t *testing.T) {
+func TestPart2EX(t *testing.T) {
 	input := `7-8
 6-9,8
 1-4,6
@@ -12,13 +12,19 @@ func TestPart2(t *testing.T) {
 8-3
 `
 
-	out, err := Part2([]byte(input))
+	coords := []coord{
+		{id: 1, x: 11, y: 20},
+		{id: 2, x: 10, y: 22},
+		{id: 3, x: 12, y: 20},
+	}
+
+	x, y, err := part2Parameterized([]byte(input), coords, 7)
 	if err != nil {
 		t.Fatalf("Failed: %s", err)
 	}
 
-	if out != "2026 at: 12,22" {
-		t.Fatalf("Got: %s", out)
+	if x != 12 || y != 22 {
+		t.Fatalf("Got: %d,%d", x, y)
 	}
 
 	// t.FailNow()

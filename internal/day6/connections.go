@@ -50,6 +50,21 @@ func (c ConnectionMap) addConnection(from, to int64) {
 	existing[to] = struct{}{}
 }
 
+func (c ConnectionMap) removeNode(node int64) {
+	existing, ok := c[node]
+	if !ok {
+		// Already deleted
+		return
+	}
+
+	delete(c, node)
+
+	// Remove inverse connections from other nodes
+	for e := range existing {
+		delete(c[e], node)
+	}
+}
+
 func (c ConnectionMap) findCorners() []int64 {
 	corners := make([]int64, 0, 4)
 	for n, out := range c {

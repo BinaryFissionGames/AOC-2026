@@ -8,62 +8,125 @@ import (
 )
 
 func Part2(input []byte) (string, error) {
-	conns, err := parseConnections(input)
-	if err != nil {
-		return "", fmt.Errorf("parse connections: %s", err)
+	coords := []coord{
+		{id: 1, x: 47, y: 30},
+		{id: 2, x: 29, y: 59},
+		{id: 3, x: 56, y: 35},
 	}
 
-	corners := conns.findCorners()
-	orientedCorners := conns.orientCorners(corners)
+	x, y, err := part2Parameterized(input, coords, 2026)
+	if err != nil {
+		return "", err
+	}
+
+	return fmt.Sprintf("2026 @ %d,%d", x, y), fmt.Errorf("Could not find any solution")
+}
+
+type coord struct {
+	id int64
+	x  int64
+	y  int64
+}
+
+func part2Parameterized(input []byte, coords []coord, target int64) (int64, int64, error) {
+	conns, err := parseConnections(input)
+	if err != nil {
+		return 0, 0, fmt.Errorf("parse connections: %s", err)
+	}
 
 	width := int64(math.Sqrt(float64(len(conns))))
 	grid := NewGrid(width)
 
-	offset := int64(0)
-	for {
-		e1, e2 := conns.findEdges(orientedCorners[0])
-		if e1[len(e1)-1] != corners[1] {
-			e1, e2 = e2, e1
+	var curCorner int64
+	for n, c := range conns {
+		if len(c) == 2 {
+			curCorner = n
+		}
+	}
+
+	findNextNode := func(node, prev int64) int64 {
+		for con := range conns[node] {
+			if con != prev && len(conns[con]) != 4 {
+				return con
+			}
 		}
 
-		// Top Left -> top right edge
-		grid.AddHorizontalEdge(offset, offset, e1)
-		// Top Left -> bottom left edge
-		grid.AddVerticalEdge(offset, offset, e2)
+		return -1
+	}
 
-		// Now from the opposite corner
-		e1, e2 = conns.findEdges(orientedCorners[3])
-		if e1[len(e1)-1] != corners[2] {
-			e1, e2 = e2, e1
+	findNextDir := func(c1, c2, edge int64) int64 {
+		nextEdge := findNextNode(c1, edge)
+
+		connAdjA := conns[c1]
+		connAdjB := conns[nextEdge]
+
+		for k := range connAdjA {
+			if k == c2 || k == nextEdge {
+				continue
+			}
+
+			if _, ok := connAdjB[k]; ok {
+				return k
+			}
 		}
 
-		slices.Reverse(e1)
-		slices.Reverse(e2)
+		return -1
+	}
 
-		// Top Left -> top right edge
-		grid.AddHorizontalEdge(offset, width-offset-1, e1)
-		// Top Left -> bottom left edge
-		grid.AddVerticalEdge(width-offset-1, offset, e2)
+	// Start from the corner; Work our way through.
+	// As we fill in the grid, we remove connections.
+	y := int64(0)
+	x := int64(1)
+	dx := int64(1)
+	dy := int64(0)
 
-		// Set up parameters for next layer of construction
-		for i, c := range orientedCorners {
-			orientedCorners[i] = nextCorner(conns, c)
+	cornerNeighbors := slices.Collect(maps.Keys(conns[curCorner]))
+	curNode := cornerNeighbors[0]
+
+	for len(conns) > 1 {
+		var (
+			nxCorner int64
+			nxNode   int64
+		)
+
+		nxCorner = findNextCorner(conns, curCorner)
+		nxNode = findNextDir(curCorner, nxCorner, curNode)
+
+		// Do one spiral
+		prev := curCorner
+		for curCorner != curNode {
+			grid.Set(x, y, curNode)
+
+			new := findNextNode(curNode, prev)
+
+			x += dx
+			y += dy
+
+			if len(conns[new]) == 2 {
+				// Corner detected, switch directions
+				tmp := dx
+				dx = -dy
+				dy = tmp
+			}
+
+			// Advance
+			prev = curNode
+			curNode = new
 		}
+
+		grid.Set(x, y, curNode)
 
 		conns.Skin()
-		offset += 1
-		if offset >= width/2 {
-			// add center
-			last := takeOneKey(conns)
-			grid.Set(offset, offset, last)
-			break
-		}
 
+		curCorner = nxCorner
+		curNode = nxNode
 	}
+
+	grid.Set(width/2, width/2, takeOneKey(conns))
 
 	// Grid is constructed
 
-	// grid.Print()
+	grid.Print()
 
 	ops := []func(g Grid) Grid{
 		Ident,
@@ -81,24 +144,19 @@ func Part2(input []byte) (string, error) {
 			// gTransformed.Print()
 			// fmt.Println("")
 
-			if x, y, ok := GridGood(gTransformed); ok {
-				return fmt.Sprintf("2026 at: %d,%d", x, y), nil
+			if x, y, ok := GridGood(gTransformed, coords, target); ok {
+				return x, y, nil
 			}
 		}
 
 		g = Rotated(g)
 	}
 
-	// fmt.Printf("1: %d, %d\n", x1, y1)
-	// fmt.Printf("2: %d, %d\n", x2, y2)
-	// fmt.Printf("3: %d, %d\n", x3, y3)
-	// fmt.Printf("2026: %d, %d\n", x4, y4)
-
-	return "", fmt.Errorf("Could not find any solution")
+	return 0, 0, fmt.Errorf("No solution found")
 }
 
 // Find next corner by taking instersection of two adjacent edge pieces connections.
-func nextCorner(conns ConnectionMap, corner int64) int64 {
+func findNextCorner(conns ConnectionMap, corner int64) int64 {
 	adj := slices.Collect(maps.Keys(conns[corner]))
 
 	connAdjA := conns[adj[0]]
@@ -118,21 +176,20 @@ func nextCorner(conns ConnectionMap, corner int64) int64 {
 	return 0
 }
 
-func GridGood(g Grid) (v1, v2 int64, ok bool) {
-	x1, y1 := g.GetCoord(1)
-	x2, y2 := g.GetCoord(2)
-	x3, y3 := g.GetCoord(3)
-	x4, y4 := g.GetCoord(2026)
+func GridGood(g Grid, coords []coord, target int64) (v1, v2 int64, ok bool) {
 
-	t1, t2 := 47-x1, 30-y1
+	x1, y1 := g.GetCoord(coords[0].id)
 
-	if x2+t1 != 29 || y2+t2 != 59 {
-		return 0, 0, false
+	dx, dy := coords[0].x-x1, coords[0].y-y1
+
+	for _, c := range coords[1:] {
+		fx, fy := g.GetCoord(c.id)
+		if fx+dx != c.x || fy+dy != c.y {
+			return 0, 0, false
+		}
 	}
 
-	if x3+t1 != 56 || y3+t2 != 35 {
-		return 0, 0, false
-	}
+	tx, ty := g.GetCoord(target)
 
-	return x4 + t1, y4 + t2, true
+	return tx + dx, ty + dy, true
 }
