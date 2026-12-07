@@ -19,7 +19,7 @@ func Part2(input []byte) (string, error) {
 		return "", err
 	}
 
-	return fmt.Sprintf("2026 @ %d,%d", x, y), fmt.Errorf("Could not find any solution")
+	return fmt.Sprintf("2026 @ %d,%d", x, y), nil
 }
 
 type coord struct {
@@ -55,13 +55,13 @@ func part2Parameterized(input []byte, coords []coord, target int64) (int64, int6
 	}
 
 	findNextDir := func(c1, c2, edge int64) int64 {
-		nextEdge := findNextNode(c1, edge)
+		nextEdge := findNextNode(edge, c1)
 
-		connAdjA := conns[c1]
+		connAdjA := conns[c2]
 		connAdjB := conns[nextEdge]
 
 		for k := range connAdjA {
-			if k == c2 || k == nextEdge {
+			if k == edge {
 				continue
 			}
 
@@ -104,9 +104,7 @@ func part2Parameterized(input []byte, coords []coord, target int64) (int64, int6
 
 			if len(conns[new]) == 2 {
 				// Corner detected, switch directions
-				tmp := dx
-				dx = -dy
-				dy = tmp
+				dx, dy = -dy, dx
 			}
 
 			// Advance
@@ -116,7 +114,12 @@ func part2Parameterized(input []byte, coords []coord, target int64) (int64, int6
 
 		grid.Set(x, y, curNode)
 
+		// grid.Print()
+		// fmt.Printf("----------------------------------\n")
+
 		conns.Skin()
+		x += 2
+		y += 1
 
 		curCorner = nxCorner
 		curNode = nxNode
@@ -173,11 +176,10 @@ func findNextCorner(conns ConnectionMap, corner int64) int64 {
 	}
 
 	// BAD
-	return 0
+	return -1
 }
 
 func GridGood(g Grid, coords []coord, target int64) (v1, v2 int64, ok bool) {
-
 	x1, y1 := g.GetCoord(coords[0].id)
 
 	dx, dy := coords[0].x-x1, coords[0].y-y1
