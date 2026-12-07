@@ -11,10 +11,10 @@ func Part1(input []byte) (string, error) {
 	}
 
 	for {
-		// Remove anything with 3 connections - we continually
+		// Remove anything with 3 & 2 connections - we continually
 		// apply this rule until we eventually have something with 0 connections.
 		// Basically, we are paring away the border each iteration, until we are left
-		// with either a line or a single number
+		// with a single number
 		conns.Skin()
 
 		if len(conns) == 1 {
@@ -22,12 +22,5 @@ func Part1(input []byte) (string, error) {
 		}
 	}
 
-	// Grab only node left
-	var left int64
-	for k := range conns {
-		left = k
-		break
-	}
-
-	return fmt.Sprintf("Center node: %d", left), nil
+	return fmt.Sprintf("Center node: %d", takeOneKey(conns)), nil
 }

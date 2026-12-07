@@ -129,7 +129,7 @@ func part2Parameterized(input []byte, coords []coord, target int64) (int64, int6
 
 	// Grid is constructed
 
-	grid.Print()
+	// grid.Print()
 
 	ops := []func(g Grid) Grid{
 		Ident,
