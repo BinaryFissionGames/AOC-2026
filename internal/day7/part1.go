@@ -6,6 +6,10 @@ type coord struct {
 	X, Y int64
 }
 
+func (c coord) Neg() coord {
+	return coord{-c.X, -c.Y}
+}
+
 func (c coord) String() string {
 	return fmt.Sprintf("%d,%d", c.X, c.Y)
 }
